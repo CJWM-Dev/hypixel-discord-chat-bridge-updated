@@ -6,3 +6,6 @@ auth-cache/
 logs/
 data/
 package-lock.json
+# Old copies of bot data; the bot uses data/ instead
+/linked.json
+/inactivity.json

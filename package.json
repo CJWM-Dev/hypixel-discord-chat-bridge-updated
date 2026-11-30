@@ -14,7 +14,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/DuckySoLucky/hypixel-discord-chat-bridge.git"
+    "url": "git+https://github.com/AirmailSoap3209/hypixel-discord-chat-bridge-updated.git"
   },
   "keywords": [
     "hypixel",
@@ -22,12 +22,17 @@
     "chat",
     "bridge"
   ],
-  "author": "DuckySoLucky",
+  "author": "AirmailSoap3209",
+  "contributors": [
+    "ThyRandomOne",
+    "paradox_64",
+    "DuckySoLucky (original hypixel-discord-chat-bridge)"
+  ],
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/DuckySoLucky/hypixel-discord-chat-bridge/issues"
+    "url": "https://github.com/AirmailSoap3209/hypixel-discord-chat-bridge-updated/issues"
   },
-  "homepage": "https://github.com/DuckySoLucky/hypixel-discord-chat-bridge#readme",
+  "homepage": "https://github.com/AirmailSoap3209/hypixel-discord-chat-bridge-updated#readme",
   "dependencies": {
     "@discordjs/rest": "^1.5.0",
     "axios": "0.27.2",

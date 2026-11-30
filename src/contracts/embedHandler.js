@@ -1,5 +1,8 @@
 const { EmbedBuilder } = require("discord.js");
 
+// The one footer every bot reply uses. Credits live in /credits and the README instead.
+const FOOTER = { text: "Hypixel Guard · /help for commands · /credits" };
+
 /**
  * Constructs a new instance of the class.
  * @param {number|string} color - The color of the embed
@@ -11,10 +14,7 @@ class Embed extends EmbedBuilder {
     super();
 
     this.setColor(3447003);
-    this.setFooter({
-      text: `by @duckysolucky | /help [command] for more information`,
-      iconURL: "https://imgur.com/tgwQJTX.png"
-    });
+    this.setFooter(FOOTER);
   }
 }
 
@@ -32,10 +32,7 @@ class ErrorEmbed extends Embed {
 
     this.setAuthor({ name: "An Error has occurred" });
     this.setColor(15548997);
-    this.setFooter({
-      text: `by @duckysolucky | /help [command] for more information`,
-      iconURL: "https://imgur.com/tgwQJTX.png"
-    });
+    this.setFooter(FOOTER);
 
     this.setDescription(description);
   }
@@ -55,16 +52,14 @@ class SuccessEmbed extends Embed {
 
     this.setAuthor({ name: "Success" });
     this.setColor(5763719);
-    this.setFooter({
-      text: `by @duckysolucky | /help [command] for more information`,
-      iconURL: "https://imgur.com/tgwQJTX.png"
-    });
+    this.setFooter(FOOTER);
 
     this.setDescription(description);
   }
 }
 
 module.exports = {
+  FOOTER,
   Embed,
   ErrorEmbed,
   SuccessEmbed

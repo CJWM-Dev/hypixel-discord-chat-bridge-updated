@@ -132,7 +132,7 @@ class StateHandler extends eventHandler {
       }, 2000);
 
       await delay(1000);
-      bot.chat(`/gc ${replaceVariables(messages.guildJoinMessage, { prefix: config.minecraft.bot.prefix })} | by @duckysolucky`);
+      bot.chat(`/gc ${replaceVariables(messages.guildJoinMessage, { prefix: config.minecraft.bot.prefix })}`);
 
       const broadcastMessage = {
         message: replaceVariablesEscaped(messages.joinMessage, { username }),

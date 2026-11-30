@@ -2,7 +2,7 @@ const { formatNumber, replaceVariables } = require("../../contracts/helperFuncti
 const { getLatestProfile } = require("../../../API/functions/getLatestProfile.js");
 const { getPlayerVariableStats } = require("../../contracts/getVariableStats.js");
 const HypixelDiscordChatBridgeError = require("../../contracts/errorHandler.js");
-const { SuccessEmbed, ErrorEmbed } = require("../../contracts/embedHandler.js");
+const { SuccessEmbed, ErrorEmbed, FOOTER } = require("../../contracts/embedHandler.js");
 const hypixelRebornAPI = require("../../contracts/API/HypixelRebornAPI.js");
 const { getUsername } = require("../../contracts/API/mowojangAPI.js");
 const { MessageFlags, SlashCommandBuilder } = require("discord.js");
@@ -144,20 +144,14 @@ module.exports = {
       if (!extra.hidden) {
         const updateRole = new SuccessEmbed(
           `Successfully synced ${extra.discordId ? `<@${extra.discordId}>` : "your"} roles with \`${await getUsername(uuid)}\`'s stats!`
-        ).setFooter({
-          text: `by @.kathund | /help [command] for more information`,
-          iconURL: "https://i.imgur.com/uUuZx2E.png"
-        });
+        ).setFooter(FOOTER);
 
         await interaction.followUp({ embeds: [updateRole], flags: MessageFlags.Ephemeral });
       }
     } catch (error) {
       console.log(error);
       if (!extra.hidden) {
-        const errorEmbed = new ErrorEmbed(`\`\`\`${error}\`\`\``).setFooter({
-          text: `by @.kathund | /help [command] for more information`,
-          iconURL: "https://i.imgur.com/uUuZx2E.png"
-        });
+        const errorEmbed = new ErrorEmbed(`\`\`\`${error}\`\`\``).setFooter(FOOTER);
 
         await interaction.editReply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
       }

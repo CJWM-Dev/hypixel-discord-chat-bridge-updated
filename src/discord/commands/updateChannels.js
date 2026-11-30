@@ -1,6 +1,6 @@
 const hypixelRebornAPI = require("../../contracts/API/HypixelRebornAPI.js");
 const { replaceVariables } = require("../../contracts/helperFunctions.js");
-const { SuccessEmbed } = require("../../contracts/embedHandler.js");
+const { SuccessEmbed, FOOTER } = require("../../contracts/embedHandler.js");
 const config = require("../../../config.json");
 const { SlashCommandBuilder } = require("discord.js");
 
@@ -33,10 +33,7 @@ module.exports = {
     });
 
     if (!extra.hidden) {
-      const embed = new SuccessEmbed("The channels have been updated successfully.").setFooter({
-        text: `by @kathund. | /help [command] for more information`,
-        iconURL: "https://i.imgur.com/uUuZx2E.png"
-      });
+      const embed = new SuccessEmbed("The channels have been updated successfully.").setFooter(FOOTER);
 
       await interaction.followUp({ embeds: [embed] });
     }

@@ -1,5 +1,5 @@
 const HypixelDiscordChatBridgeError = require("../../contracts/errorHandler.js");
-const { Embed } = require("../../contracts/embedHandler.js");
+const { Embed, FOOTER } = require("../../contracts/embedHandler.js");
 const { getCommands, getMinecraftCommands, buildFields } = require("./infoCommand.js");
 const config = require("../../../config.json");
 
@@ -26,10 +26,7 @@ module.exports = {
           .setTitle("Hypixel Discord Chat Bridge Commands")
           .setDescription("`()` = **required** argument, `[]` = **optional** argument\n`u` = Minecraft Username")
           .addFields(...buildFields("**Minecraft**: ", minecraftCommands), { name: "​", value: "​" }, ...buildFields("**Discord**: ", discordCommands))
-          .setFooter({
-            text: "by @duckysolucky | /help [command] for more information",
-            iconURL: "https://imgur.com/tgwQJTX.png"
-          });
+          .setFooter(FOOTER);
 
         await interaction.followUp({ embeds: [helpMenu] });
       } else {
@@ -62,10 +59,7 @@ module.exports = {
         const embed = new Embed()
           .setTitle(`**${type === "discord" ? "/" : config.minecraft.bot.prefix}${command.name}**`)
           .setDescription(description + "\n")
-          .setFooter({
-            text: "by @duckysolucky | () = required, [] = optional",
-            iconURL: "https://imgur.com/tgwQJTX.png"
-          });
+          .setFooter({ text: `${FOOTER.text} · () = required, [] = optional` });
 
         await interaction.followUp({ embeds: [embed] });
       }

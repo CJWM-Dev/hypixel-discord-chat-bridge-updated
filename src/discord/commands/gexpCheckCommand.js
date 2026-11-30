@@ -1,7 +1,7 @@
 /*
 const HypixelDiscordChatBridgeError = require("../../contracts/errorHandler.js");
 const hypixelRebornAPI = require("../../contracts/API/HypixelRebornAPI.js");
-const { Embed, SuccessEmbed } = require("../../contracts/embedHandler.js");
+const { Embed, SuccessEmbed, FOOTER } = require("../../contracts/embedHandler.js");
 const { getUsername } = require("../../contracts/API/mowojangAPI.js");
 const { writeFileSync, readFileSync } = require("fs");
 
@@ -56,10 +56,7 @@ module.exports = {
       const progressEmbed = new Embed()
         .setAuthor({ name: "Weekly Guild Experience Leaderboard" })
         .setDescription(`**Progress:** \`${progress}%\` (\`${position}/${members.length}\`)`)
-        .setFooter({
-          text: `by @.kathund | /help [command] for more information`,
-          iconURL: "https://i.imgur.com/uUuZx2E.png"
-        });
+        .setFooter(FOOTER);
 
       await interaction.editReply({ embeds: [progressEmbed] });
 
@@ -88,10 +85,7 @@ module.exports = {
     writeFileSync("data/guildExperience.txt", gexpString);
     writeFileSync("data/guildExperienceSkipped.txt", skippedString);
 
-    const finalEmbed = new SuccessEmbed("Weekly Guild Experience Leaderboard").setFooter({
-      text: `by @.kathund | /help [command] for more information`,
-      iconURL: "https://i.imgur.com/uUuZx2E.png"
-    });
+    const finalEmbed = new SuccessEmbed("Weekly Guild Experience Leaderboard").setFooter(FOOTER);
 
     await interaction.editReply({ embeds: [finalEmbed], files: ["data/guildExperience.txt", "data/guildExperienceSkipped.txt"] });
   }

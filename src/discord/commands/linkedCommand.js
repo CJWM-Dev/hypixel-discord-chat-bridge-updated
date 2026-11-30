@@ -1,6 +1,6 @@
 const HypixelDiscordChatBridgeError = require("../../contracts/errorHandler.js");
 const { getUUID, getUsername } = require("../../contracts/API/mowojangAPI.js");
-const { SuccessEmbed, ErrorEmbed } = require("../../contracts/embedHandler.js");
+const { SuccessEmbed, ErrorEmbed, FOOTER } = require("../../contracts/embedHandler.js");
 const { readFileSync } = require("fs");
 
 module.exports = {
@@ -48,10 +48,7 @@ module.exports = {
         }
 
         const username = await getUsername(uuid);
-        const embed = new SuccessEmbed(`<@${user.id}> is linked to \`${username}\` (\`${uuid}\`).`, {
-          text: `by @.kathund | /help [command] for more information`,
-          iconURL: "https://i.imgur.com/uUuZx2E.png"
-        });
+        const embed = new SuccessEmbed(`<@${user.id}> is linked to \`${username}\` (\`${uuid}\`).`);
         await interaction.followUp({ embeds: [embed], ephemeral: true });
       } else if (!user && name) {
         const uuid = await getUUID(name);
@@ -64,20 +61,14 @@ module.exports = {
           throw new HypixelDiscordChatBridgeError("This user is not linked.");
         }
 
-        const embed = new SuccessEmbed(`\`${name}\` (\`${uuid}\`) is linked to <@${discordID}>.`, {
-          text: `by @.kathund | /help [command] for more information`,
-          iconURL: "https://i.imgur.com/uUuZx2E.png"
-        });
+        const embed = new SuccessEmbed(`\`${name}\` (\`${uuid}\`) is linked to <@${discordID}>.`);
 
         await interaction.followUp({ embeds: [embed], ephemeral: true });
       } else {
         throw new HypixelDiscordChatBridgeError("Please provide a user or a name, not both.");
       }
     } catch (error) {
-      const errorEmbed = new ErrorEmbed(`\`\`\`${error}\`\`\``).setFooter({
-        text: `by @.kathund | /help [command] for more information`,
-        iconURL: "https://i.imgur.com/uUuZx2E.png"
-      });
+      const errorEmbed = new ErrorEmbed(`\`\`\`${error}\`\`\``).setFooter(FOOTER);
 
       await interaction.editReply({ embeds: [errorEmbed] });
     }

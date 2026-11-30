@@ -1,5 +1,5 @@
 const HypixelDiscordChatBridgeError = require("../../contracts/errorHandler.js");
-const { Embed, SuccessEmbed } = require("../../contracts/embedHandler.js");
+const { Embed, SuccessEmbed, FOOTER } = require("../../contracts/embedHandler.js");
 const { getUsername } = require("../../contracts/API/mowojangAPI.js");
 const { writeFileSync, readFileSync } = require("fs");
 const config = require("../../../config.json");
@@ -60,10 +60,7 @@ module.exports = {
       const embed = new Embed()
         .setTitle("Inactivity Failed")
         .setDescription(`You are already inactive ${describeExpiry(inactivity[uuid])}`)
-        .setFooter({
-          text: `by @.kathund | /help [command] for more information`,
-          iconURL: "https://i.imgur.com/uUuZx2E.png"
-        });
+        .setFooter(FOOTER);
       return await interaction.followUp({ embeds: [embed] });
     }
 
@@ -88,10 +85,7 @@ module.exports = {
         `\`User:\` <@${interaction.user.id}>\n\`Username:\` ${username}\n\`Requested:\` <t:${date}:F> (<t:${date}:R>)\n\`Expiration:\` <t:${expire}:F> (<t:${expire}:R>)\n\`Reason:\` ${reason}`
       )
       .setThumbnail(`https://www.mc-heads.net/avatar/${username}`)
-      .setFooter({
-        text: `by @.kathund | /help [command] for more information`,
-        iconURL: "https://i.imgur.com/uUuZx2E.png"
-      });
+      .setFooter(FOOTER);
 
     const channel = interaction.client.channels.cache.get(config.verification.inactivity.channel);
     if (channel === undefined) {
@@ -101,10 +95,7 @@ module.exports = {
     inactivity[uuid] = { id: interaction.user.id, reason, expire };
     writeFileSync("data/inactivity.json", JSON.stringify(inactivity, null, 2));
     await channel.send({ embeds: [inactivityEmbed] });
-    const inactivityResponse = new SuccessEmbed(`Inactivity request has been successfully sent to the guild staff.`).setFooter({
-      text: `by @.kathund | /help [command] for more information`,
-      iconURL: "https://i.imgur.com/uUuZx2E.png"
-    });
+    const inactivityResponse = new SuccessEmbed(`Inactivity request has been successfully sent to the guild staff.`).setFooter(FOOTER);
     await interaction.followUp({ embeds: [inactivityResponse] });
   }
 };
