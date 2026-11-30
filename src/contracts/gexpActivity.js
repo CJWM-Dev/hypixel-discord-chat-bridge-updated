@@ -89,15 +89,21 @@ function resolveKickThreshold(timeframe, override, kickThresholds) {
   return value;
 }
 
+/**
+ * Splits members for moderation. Rows flagged `inactive` (on an inactivity notice) who fall short are
+ * returned as `excusedRows` instead of `belowRows`, so they never show up as kick candidates.
+ */
 function getModerationRows(rows, threshold, timeframeDays) {
   const completeRows = rows.filter((row) => row.activity.recordedDays === timeframeDays);
   const incompleteRows = rows.filter((row) => row.activity.recordedDays !== timeframeDays);
-  const belowRows = completeRows
+  const shortRows = completeRows
     .filter((row) => row.activity.total < threshold)
     .sort((left, right) => left.activity.total - right.activity.total || (left.username ?? left.uuid).localeCompare(right.username ?? right.uuid));
+  const belowRows = shortRows.filter((row) => row.inactive !== true);
+  const excusedRows = shortRows.filter((row) => row.inactive === true);
   const meetingRows = completeRows.filter((row) => row.activity.total >= threshold);
 
-  return { belowRows, completeRows, incompleteRows, meetingRows };
+  return { belowRows, completeRows, excusedRows, incompleteRows, meetingRows };
 }
 
 function paginateLines(lines, maximumLength = 3500) {

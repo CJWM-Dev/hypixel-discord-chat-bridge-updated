@@ -6,6 +6,7 @@ const ChatHandler = require("./handlers/ChatHandler.js");
 const CommandHandler = require("./CommandHandler.js");
 const { refreshGuildMemberCount } = require("./other/guildCapacityMonitor.js");
 const { startGexpTracking } = require("./other/gexpTracker.js");
+const { startGexpWeeklyReport } = require("./other/gexpWeeklyReport.js");
 const config = require("../../config.json");
 const { cleanText } = require("../contracts/filter.js");
 const { suppressRepeatNotice } = require("../contracts/repeatNotice.js");
@@ -41,6 +42,7 @@ class MinecraftManager extends CommunicationBridge {
     this.bot.once("spawn", () => {
       refreshGuildMemberCount().catch((error) => console.error(`Unable to cache the guild member count: ${error.message}`));
       startGexpTracking();
+      startGexpWeeklyReport();
     });
   }
 

@@ -1,4 +1,12 @@
 const { describe, it, expect } = require("@jest/globals");
+
+// The blocked-sender list lives in config.json, which isn't in git, so the test brings its own.
+jest.mock(
+  "../config.json",
+  () => ({ ...require("../config.example.json"), specialUsers: { blockedMentionSenders: ["1413588318804774975"] } }),
+  { virtual: true }
+);
+
 const { findMentions, resolveMentions, isBlockedSender } = require("../src/contracts/mentions.js");
 
 describe("findMentions", () => {

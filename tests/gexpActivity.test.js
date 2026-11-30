@@ -78,7 +78,7 @@ describe("GEXP activity calculations", () => {
 
   it("paginates both ranking and moderation lines without exceeding the requested size", () => {
     const pages = paginateLines(["a".repeat(8), "b".repeat(8), "c".repeat(8)], 16);
-    expect(pages).toEqual(["a".repeat(16), "c".repeat(8)]);
+    expect(pages).toEqual(["a".repeat(8) + "b".repeat(8), "c".repeat(8)]);
   });
 
   it("allows report controls only for the command invoker or an authorized moderator", () => {

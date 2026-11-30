@@ -51,6 +51,13 @@
         "weekly": 50000,
         "biweekly": 100000,
         "monthly": 200000
+      },
+      "weeklyReport": {
+        "enabled": false,
+        "channel": "",
+        "dayOfWeek": 1,
+        "hourUtc": 0,
+        "timeframe": "weekly"
       }
     },
     "skyblockEventsNotifications": {

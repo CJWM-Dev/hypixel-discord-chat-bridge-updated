@@ -1,5 +1,18 @@
-const ChatHandler = require("../src/minecraft/handlers/ChatHandler.js");
 const { describe, it, expect, beforeEach } = require("@jest/globals");
+
+// Run against the example config (config.json isn't in git), with debug mirroring off so the
+// relay tests only see the messages that are actually relayed.
+jest.mock(
+  "../config.json",
+  () => {
+    const config = JSON.parse(JSON.stringify(require("../config.example.json")));
+    config.discord.channels.debugMode = false;
+    return config;
+  },
+  { virtual: true }
+);
+
+const ChatHandler = require("../src/minecraft/handlers/ChatHandler.js");
 
 describe("ChatHandler", () => {
   describe("uncoloredRegex", () => {

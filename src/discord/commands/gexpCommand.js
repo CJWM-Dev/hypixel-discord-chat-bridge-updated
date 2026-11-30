@@ -10,6 +10,7 @@ const {
   resolveKickThreshold
 } = require("../../contracts/gexpActivity.js");
 const { populateUsernames, refreshGexpHistory } = require("../../minecraft/other/gexpTracker.js");
+const { getActiveInactivity } = require("../../contracts/inactivity.js");
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const config = require("../../../config.json");
 const { randomUUID } = require("crypto");
@@ -63,10 +64,16 @@ function formatMembership(joined) {
   return `joined ${date} (${days}d)${days < NEW_MEMBER_DAYS ? ` ${NEW_MEMBER_MARK}` : ""}`;
 }
 
+const INACTIVE_MARK = "💤";
+
+function inactiveMark(row) {
+  return row.inactive ? ` ${INACTIVE_MARK}` : "";
+}
+
 function buildAllLines(rows, timeframeDays) {
   return rows.map(
     (row) =>
-      `${row.rank}. ${row.indicator} **${safeUsername(row.username, row.uuid)}** — ${formatNumber(row.activity.total)} GEXP · ${
+      `${row.rank}. ${row.indicator} **${safeUsername(row.username, row.uuid)}**${inactiveMark(row)} — ${formatNumber(row.activity.total)} GEXP · ${
         row.activity.activeDays
       }/${timeframeDays} days active · ${formatMembership(row.joined)}\n`
   );
@@ -75,7 +82,7 @@ function buildAllLines(rows, timeframeDays) {
 function buildBelowLines(rows, timeframeDays) {
   return rows.map(
     (row, index) =>
-      `${index + 1}. **${safeUsername(row.username, row.uuid)}** — ${formatNumber(row.activity.total)} GEXP · ${
+      `${index + 1}. **${safeUsername(row.username, row.uuid)}**${inactiveMark(row)} — ${formatNumber(row.activity.total)} GEXP · ${
         row.activity.activeDays
       }/${timeframeDays} days active · ${formatMembership(row.joined)}\n`
   );
@@ -91,7 +98,7 @@ function createSession(data) {
 }
 
 function buildSummary(session) {
-  const { belowRows, completeRows, incompleteRows, meetingRows } = getModerationRows(session.rows, session.threshold, session.timeframe.days);
+  const { belowRows, completeRows, excusedRows, incompleteRows, meetingRows } = getModerationRows(session.rows, session.threshold, session.timeframe.days);
   const totalGexp = session.rows.reduce((total, row) => total + row.activity.total, 0);
   const recordedMemberDays = session.rows.reduce((total, row) => total + row.activity.recordedDays, 0);
   const expectedMemberDays = session.rows.length * session.timeframe.days;
@@ -108,10 +115,12 @@ function buildSummary(session) {
         `**Data coverage:** ${recordedMemberDays}/${expectedMemberDays} member-days\n` +
         `**Tracking since:** ${session.earliestDate ?? "No historical data recorded"}\n\n` +
         `**Meeting requirement:** ${meetingRows.length}/${completeRows.length} complete-history members (${percentageMeeting.toFixed(1)}%)\n` +
-        `**Below requirement:** ${belowRows.length}\n` +
+        `**Below requirement:** ${belowRows.length}${
+          excusedRows.length > 0 ? ` (+${excusedRows.length} ${INACTIVE_MARK} on an inactivity notice, not counted)` : ""
+        }\n` +
         `**Insufficient history:** ${incompleteRows.length}\n\n` +
         `${ACTIVITY_LEGEND}\n` +
-        `${NEW_MEMBER_MARK} Joined less than ${NEW_MEMBER_DAYS} days ago\n` +
+        `${NEW_MEMBER_MARK} Joined less than ${NEW_MEMBER_DAYS} days ago · ${INACTIVE_MARK} On an inactivity notice\n` +
         (recordedMemberDays < expectedMemberDays
           ? "Incomplete records are excluded from below-threshold moderation results."
           : "All member-days in this reporting period have recorded data.")
@@ -168,6 +177,8 @@ function isGexpButton(customId) {
 }
 
 module.exports = {
+  // Shared with the weekly report so both format members the same way.
+  formatting: { activityIndicator, formatMembership, formatNumber, inactiveMark, safeUsername },
   name: "gexp",
   description: "Report guild member GEXP activity.",
   publicReply:true,
@@ -222,6 +233,7 @@ module.exports = {
       throw new HypixelDiscordChatBridgeError("Unable to prepare the GEXP activity report. Please try again later.");
     }
 
+    const inactivity = getActiveInactivity();
     const rows = guild.members
       .map((member) => {
         const activity = calculateMemberActivity(history.members[member.uuid]?.days, timeframe.days);
@@ -229,6 +241,7 @@ module.exports = {
           uuid: member.uuid,
           username: history.members[member.uuid]?.username,
           joined: Number(member.joined),
+          inactive: Object.hasOwn(inactivity, member.uuid),
           activity,
           indicator: activityIndicator(activity, threshold, timeframe.days)
         };

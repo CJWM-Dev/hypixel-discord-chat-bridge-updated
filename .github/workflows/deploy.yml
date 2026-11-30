@@ -4,9 +4,37 @@ on:
   push:
     branches:
       - main
+  # Run the tests on pull requests too, so a broken change is caught before it is merged.
+  pull_request:
+    branches:
+      - main
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # config.json and data/ are not in git; the tests run against the example config.
+      - name: Prepare config and data folder
+        run: |
+          cp config.example.json config.json
+          mkdir -p data
+
+      - name: Run tests
+        run: npx jest --forceExit
+
   deploy:
+    # Only deploy pushes to main, and only once the tests have passed.
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Deploy via SSH

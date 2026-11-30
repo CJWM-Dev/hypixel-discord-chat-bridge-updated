@@ -4,25 +4,7 @@ const { getUsername } = require("../../contracts/API/mowojangAPI.js");
 const { writeFileSync, readFileSync } = require("fs");
 const config = require("../../../config.json");
 const ms = require("ms");
-
-function removeExpiredInactivity() {
-  const inactivityData = readFileSync("data/inactivity.json");
-  if (!inactivityData) {
-    throw new Error("The inactivity data file does not exist. Please contact an administrator.");
-  }
-
-  const inactivity = JSON.parse(inactivityData);
-  if (!inactivity) {
-    throw new Error("The inactivity data file is malformed. Please contact an administrator.");
-  }
-
-  const time = Math.floor(new Date().getTime() / 1000);
-
-  Object.entries(inactivity).forEach((inactivityData) => {
-    if (time >= inactivityData[1].expire) delete inactivity[inactivityData[0]];
-  });
-  writeFileSync("data/inactivity.json", JSON.stringify(inactivity, null, 2));
-}
+const { removeExpiredInactivity, isNoticeActive, describeExpiry } = require("../../contracts/inactivity.js");
 
 module.exports = {
   name: "inactivity",
@@ -74,10 +56,10 @@ module.exports = {
       throw new HypixelDiscordChatBridgeError("The inactivity data file is malformed. Please contact an administrator.");
     }
 
-    if (inactivity[uuid]) {
+    if (isNoticeActive(inactivity[uuid])) {
       const embed = new Embed()
         .setTitle("Inactivity Failed")
-        .setDescription(`You are already inactive until <t:${inactivity[uuid].expire}:F> (<t:${inactivity[uuid].expire}:R>)`)
+        .setDescription(`You are already inactive ${describeExpiry(inactivity[uuid])}`)
         .setFooter({
           text: `by @.kathund | /help [command] for more information`,
           iconURL: "https://i.imgur.com/uUuZx2E.png"
