@@ -136,7 +136,7 @@ Run `/help` in Discord for the full list with options, or `/credits` to see who 
 | `/say`, `/msg`, `/execute` | Send messages or commands as the Minecraft bot |
 | `/blacklist`, `/chatblacklist`, `/commandblacklist`, `/viewblacklist` | Block players from the bot, from the bridge, or from `!` commands |
 | `/linked`, `/force-verify`, `/force-update` | See and fix linked accounts and roles |
-| `/edit-events`, `/edit-messages`, `/edit-powder` | Change event, message and powder alert settings |
+| `/edit-events`, `/edit-messages` | Change event and message settings |
 | `/update-channels`, `/purge`, `/debugmode`, `/check-api-key`, `/restart` | Maintenance |
 
 ## Minecraft commands

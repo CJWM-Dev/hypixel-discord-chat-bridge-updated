@@ -126,7 +126,7 @@ class DiscordManager extends CommunicationBridge {
 
     const channel = await this.stateHandler.getChannel(chat || "Guild");
     if (channel === undefined) {
-      console.error(`Channel ${chat.replace(/§[0-9a-fk-or]/g, "").trim()} not found!`);
+      console.error(`Channel ${(chat || "Guild").replace(/§[0-9a-fk-or]/g, "").trim()} not found!`);
       return;
     }
 
@@ -251,12 +251,13 @@ class DiscordManager extends CommunicationBridge {
     });
   }
 
-  async onBroadcastCleanEmbed({ message, color, channel }) {
+  async onBroadcastCleanEmbed({ message, color, channel: channelName }) {
     console.broadcast(message, "Event");
 
-    channel = await this.stateHandler.getChannel(channel);
+    const channel = await this.stateHandler.getChannel(channelName);
     if (channel === undefined) {
-      console.log(`Channel ${channel.replace(/§[0-9a-fk-or]/g, "").trim()} not found!`);
+      console.log(`Channel ${channelName} not found!`);
+      return;
     }
 
     this.breakToggleChain(channel.id);
@@ -271,12 +272,12 @@ class DiscordManager extends CommunicationBridge {
     });
   }
 
-  async onBroadcastHeadedEmbed({ message, title, icon, color, channel }) {
+  async onBroadcastHeadedEmbed({ message, title, icon, color, channel: channelName }) {
     console.broadcast(message, "Event");
 
-    channel = await this.stateHandler.getChannel(channel);
+    const channel = await this.stateHandler.getChannel(channelName);
     if (channel === undefined) {
-      console.log(`Channel ${channel.replace(/§[0-9a-fk-or]/g, "").trim()} not found!`);
+      console.log(`Channel ${channelName} not found!`);
       return;
     }
 
@@ -296,12 +297,12 @@ class DiscordManager extends CommunicationBridge {
     });
   }
 
-  async onPlayerToggle({ fullMessage, username, message, color, channel }) {
+  async onPlayerToggle({ fullMessage, username, message, color, channel: channelName }) {
     console.broadcast(message, "Event");
 
-    channel = await this.stateHandler.getChannel(channel);
+    const channel = await this.stateHandler.getChannel(channelName);
     if (channel === undefined) {
-      console.log(`Channel ${channel.replace(/§[0-9a-fk-or]/g, "").trim()} not found!`);
+      console.log(`Channel ${channelName} not found!`);
       return;
     }
 

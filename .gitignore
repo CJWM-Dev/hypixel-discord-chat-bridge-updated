@@ -9,3 +9,6 @@ package-lock.json
 # Old copies of bot data; the bot uses data/ instead
 /linked.json
 /inactivity.json
+# Leftovers from removed features
+powder_events.log
+*.save
