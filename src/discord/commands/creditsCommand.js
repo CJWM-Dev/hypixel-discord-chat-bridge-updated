@@ -3,7 +3,7 @@ const { Embed } = require("../../contracts/embedHandler.js");
 // Keep in step with the Contributors section of README.md.
 const CONTRIBUTORS = [
   {
-    name: "ThyRandomOne",
+    name: "ElongateArms",
     work: "Most of the SkyBlock stat commands and their fixes, image/GIF/emoji relay between Discord and Minecraft, the link filter, blacklists and ping controls, command cooldowns, and the auto-deploy setup."
   },
   {

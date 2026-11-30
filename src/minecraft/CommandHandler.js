@@ -3,6 +3,7 @@ const { cleanText } = require("../contracts/filter.js");
 const config = require("../../config.json");
 const axios = require("axios");
 const { isPlayerBlacklisted } = require("../contracts/commandBlacklist.js");
+const { recordCommandUse } = require("../contracts/commandStats.js");
 const fs = require("fs");
 
 // Cooldown shared by every command in a group, in seconds. A command can also set `this.cooldownSeconds`
@@ -85,6 +86,7 @@ class CommandHandler {
         if (!command.staff && !usageErrorOnly && this.isOnCooldown(command)) {
           return;
         }
+        recordCommandUse("minecraft", command.name);
         command.onCommand(player, message);
       });
     } else if (message.startsWith("-") && message.startsWith("- ") === false) {
@@ -112,6 +114,8 @@ class CommandHandler {
       const chat = officer ? "oc" : "gc";
       bot.chat(`/${chat} [SOOPY V2] ${cleanText(message)}`);
       console.minecraft(`${player} - [${command}] ${message}`);
+      // Soopy commands are counted as "-name" so they're easy to tell apart from the bot's own.
+      recordCommandUse("minecraft", `-${command}`);
       
       (async () => {
         try {

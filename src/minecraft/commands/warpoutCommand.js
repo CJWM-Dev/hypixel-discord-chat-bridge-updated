@@ -30,6 +30,8 @@ class warpoutCommand extends minecraftCommand {
       // Hypixel turns the bot away for using an older Minecraft version.)
       bot.chat("/lobby megawalls");
       await delay(250);
+      bot.chat("/p leave");
+      await delay(500);
 
       let warpSent = false;
 

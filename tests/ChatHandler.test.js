@@ -156,6 +156,11 @@ describe("ChatHandler", () => {
       expect(await relayed("Guild > [MVP+] ThyRandomOne [CMDR]: i see")).toEqual(["i see"]);
     });
 
+    it("relays guild and officer chat but not party chat", async () => {
+      expect(await relayed("Officer > [MVP+] ThyRandomOne [CMDR]: staff only")).toEqual(["staff only"]);
+      expect(await relayed("Party > [MVP+] VenomSinister: [Skyblocker] Crypts: 1/5")).toEqual([]);
+    });
+
     it("still doesn't send the bot's own relayed Discord messages back", async () => {
       expect(await relayed("Guild > [VIP] HG_Bridge [ELITE]: chazz » test")).toEqual([]);
     });

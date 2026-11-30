@@ -107,7 +107,7 @@ To copy a Discord ID, turn on Developer Mode in Discord's settings, then right-c
 
 Guild chat messages, such as the join message, can be edited in `messages.json`.
 
-**Where the bot keeps its data:** the `data/` folder holds linked accounts, inactivity notices, GEXP history and the blacklists. It's not in git, so back it up when moving the bot to a new server.
+**Where the bot keeps its data:** the `data/` folder holds linked accounts, inactivity notices, GEXP history, command usage stats and the blacklists. It's not in git, so back it up when moving the bot to a new server.
 
 ## Discord commands
 
@@ -122,6 +122,7 @@ Run `/help` in Discord for the full list with options, or `/credits` to see who 
 | `/toggleping` | Choose whether guild members can ping you from Minecraft |
 | `/requirements` | Check whether a player meets the guild requirements |
 | `/guildtop`, `/guildfull`, `/online` | Top GEXP earners, how full the guild is, and who's online |
+| `/command-stats` | The most used commands, in Minecraft, Discord or both, for all time or recent days |
 | `/boop`, `/ping`, `/uptime`, `/info`, `/help`, `/credits` | Small utilities |
 
 **Staff only** (every use is logged)
@@ -184,7 +185,7 @@ The tests run against `config.example.json`, so they never need real tokens.
 
 ## Contributors
 
-- **ThyRandomOne**: most of the SkyBlock stat commands and their fixes, image/GIF/emoji relay between Discord and Minecraft, the link filter, blacklists and ping controls, command cooldowns, and the auto-deploy setup.
+- **ElongateArms**: most of the SkyBlock stat commands and their fixes, image/GIF/emoji relay between Discord and Minecraft, the link filter, blacklists and ping controls, command cooldowns, and the auto-deploy setup.
 - **AirmailSoap3209**: set up and maintains the bot. GEXP tracking, `/gexp` and the weekly GEXP report, inactivity management, verification and role fixes, staff command logging, `!ask` and `!safari`.
 
 In Discord, `/credits` shows the same list.

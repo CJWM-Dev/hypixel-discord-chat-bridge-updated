@@ -9,13 +9,6 @@
       "normal": true,
       "soopy": true
     },
-    "fragBot": {
-      "enabled": true,
-      "whitelist": false,
-      "whitelisted": [],
-      "blacklist": false,
-      "blacklisted": []
-    },
     "API": {
       "hypixelAPIkey": "HYPIXEL_API_KEY",
       "imgurAPIkey": "IMGUR_API_KEY"

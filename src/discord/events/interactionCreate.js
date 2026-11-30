@@ -6,6 +6,7 @@ const config = require("../../../config.json");
 const { isLinkedMember, isGuildMember, isVerifiedMember } = require("../../contracts/verificaiton.js");
 const { isStaffCommand, formatInput, logStaffAction } = require("../../contracts/staffCommandLog.js");
 const { recordGuildJoinSource } = require("../../contracts/guildJoinAttribution.js");
+const { recordCommandUse } = require("../../contracts/commandStats.js");
 
 module.exports = {
   name: "interactionCreate",
@@ -61,6 +62,8 @@ module.exports = {
           throw new HypixelDiscordChatBridgeError("Bot doesn't seem to be connected to Hypixel. Please try again.");
         }
 
+        // Counted once every permission check has passed, so refused attempts don't count.
+        recordCommandUse("discord", interaction.commandName);
         await command.execute(interaction);
       } else if (interaction.isButton()) {
         const componentCommand = [...interaction.client.commands.values()].find(

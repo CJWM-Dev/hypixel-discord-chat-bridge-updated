@@ -88,19 +88,23 @@ class DiscordManager extends CommunicationBridge {
 
   async getWebhook(discord, type) {
     const channel = await this.stateHandler.getChannel(type);
+    if (channel === undefined) {
+      return;
+    }
+
     try {
+      // Only a webhook this bot created comes with a token it can send through; other
+      // integrations' webhooks in the same channel can't be used.
       const webhooks = await channel.fetchWebhooks();
-
-      if (webhooks.size === 0) {
-        channel.createWebhook({
-          name: "Hypixel Chat Bridge",
-          avatar: "https://imgur.com/tgwQJTX.png"
-        });
-
-        await this.getWebhook(discord, type);
+      const own = webhooks.find((webhook) => webhook.owner?.id === client.user.id && webhook.token);
+      if (own) {
+        return own;
       }
 
-      return webhooks.first();
+      return await channel.createWebhook({
+        name: "Hypixel Chat Bridge",
+        avatar: "https://imgur.com/tgwQJTX.png"
+      });
     } catch (error) {
       console.log(error);
       channel.send({
