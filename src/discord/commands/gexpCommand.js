@@ -16,6 +16,7 @@ const { randomUUID } = require("crypto");
 
 // Interactive report sessions expire after 15 minutes.
 const SESSION_DURATION_MS = 15 * 60 * 1000;
+// Active report sessions, keyed by session ID.
 const sessions = new Map();
 
 function formatNumber(number) {
