@@ -56,8 +56,7 @@
         "enabled": false,
         "channel": "",
         "dayOfWeek": 1,
-        "hourUtc": 0,
-        "timeframe": "weekly"
+        "hourUtc": 0
       }
     },
     "skyblockEventsNotifications": {

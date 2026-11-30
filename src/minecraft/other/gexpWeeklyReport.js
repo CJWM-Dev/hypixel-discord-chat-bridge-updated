@@ -1,26 +1,39 @@
-// Posts a short GEXP summary to a staff channel once a week: how many members are below the
-// requirement and the 10 lowest earners. Members on an inactivity notice are left out of both.
+// Posts a short GEXP summary to a staff channel once a week, covering the last two weeks: how many
+// members are below the requirement and the 10 lowest earners. Members on an inactivity notice are left out of both.
 const cron = require("node-cron");
 const config = require("../../../config.json");
 const { Embed } = require("../../contracts/embedHandler.js");
-const { TIMEFRAMES, calculateMemberActivity, getModerationRows } = require("../../contracts/gexpActivity.js");
+const { calculateMemberActivity, getDateWindow, getEarliestRecordedDate, getModerationRows } = require("../../contracts/gexpActivity.js");
 const { getActiveInactivity } = require("../../contracts/inactivity.js");
 const { populateUsernames, refreshGexpHistory } = require("./gexpTracker.js");
 
 const LOWEST_COUNT = 10;
+const ONE_WEEK = 7;
+const TWO_WEEKS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function getReportConfig() {
   const report = config.minecraft.gexpTracking?.weeklyReport ?? {};
-  const timeframeKey = TIMEFRAMES[report.timeframe] ? report.timeframe : "weekly";
 
   return {
     enabled: report.enabled === true,
     channelId: report.channel || config.discord.channels.officerChannel,
     dayOfWeek: Number.isInteger(report.dayOfWeek) && report.dayOfWeek >= 0 && report.dayOfWeek <= 6 ? report.dayOfWeek : 1,
-    hourUtc: Number.isInteger(report.hourUtc) && report.hourUtc >= 0 && report.hourUtc <= 23 ? report.hourUtc : 0,
-    timeframeKey
+    hourUtc: Number.isInteger(report.hourUtc) && report.hourUtc >= 0 && report.hourUtc <= 23 ? report.hourUtc : 0
   };
+}
+
+/**
+ * The report looks back two weeks (this week and last week), except in the very first week of
+ * tracking, when there is only one week of data to show.
+ * @param {string | null} earliestDate - first recorded day, "YYYY-MM-DD"
+ * @param {Date} endDate - last day the report covers
+ */
+function chooseReportWindow(earliestDate, endDate) {
+  const twoWeeksStart = getDateWindow(TWO_WEEKS, endDate)[0];
+  const twoWeeks = earliestDate !== null && earliestDate <= twoWeeksStart;
+
+  return twoWeeks ? { weeks: 2, days: TWO_WEEKS, thresholdKey: "biweekly" } : { weeks: 1, days: ONE_WEEK, thresholdKey: "weekly" };
 }
 
 /**
@@ -41,40 +54,47 @@ async function buildWeeklyReport(endDate = new Date(Date.now() - DAY_MS)) {
   // Loaded here, not at the top, because gexpCommand pulls in Discord-only modules.
   const { formatting } = require("../../discord/commands/gexpCommand.js");
   const { activityIndicator, formatMembership, formatNumber, safeUsername } = formatting;
-  const { timeframeKey } = getReportConfig();
-  const timeframe = TIMEFRAMES[timeframeKey];
-  const threshold = Number(config.minecraft.gexpTracking?.kickThresholds?.[timeframeKey] ?? 0);
 
   const { guild, history } = await refreshGexpHistory();
   await populateUsernames(guild.members, history);
   const inactivity = getActiveInactivity();
 
-  const rows = guild.members.map((member) => ({
-    uuid: member.uuid,
-    username: history.members[member.uuid]?.username,
-    joined: Number(member.joined),
-    inactive: Object.hasOwn(inactivity, member.uuid),
-    // Ends yesterday so the report covers full days only.
-    activity: calculateMemberActivity(history.members[member.uuid]?.days, timeframe.days, endDate)
-  }));
+  const window = chooseReportWindow(getEarliestRecordedDate(history.members), endDate);
+  const threshold = Number(config.minecraft.gexpTracking?.kickThresholds?.[window.thresholdKey] ?? 0);
+  const previousWeekEnd = new Date(endDate.getTime() - ONE_WEEK * DAY_MS);
 
-  const { belowCount, excusedCount, incompleteCount, lowestRows } = summarizeReport(rows, threshold, timeframe.days);
-  const period = rows[0]?.activity ?? calculateMemberActivity({}, timeframe.days, endDate);
+  const rows = guild.members.map((member) => {
+    const days = history.members[member.uuid]?.days;
+    return {
+      uuid: member.uuid,
+      username: history.members[member.uuid]?.username,
+      joined: Number(member.joined),
+      inactive: Object.hasOwn(inactivity, member.uuid),
+      // Ends yesterday so the report covers full days only.
+      activity: calculateMemberActivity(days, window.days, endDate),
+      thisWeek: calculateMemberActivity(days, ONE_WEEK, endDate).total,
+      lastWeek: calculateMemberActivity(days, ONE_WEEK, previousWeekEnd).total
+    };
+  });
 
+  const { belowCount, excusedCount, incompleteCount, lowestRows } = summarizeReport(rows, threshold, window.days);
+  const period = rows[0]?.activity ?? calculateMemberActivity({}, window.days, endDate);
+
+  const weekSplit = (row) => (window.weeks === 2 ? ` (this week ${formatNumber(row.thisWeek)} · last week ${formatNumber(row.lastWeek)})` : "");
   const lowestLines = lowestRows.map(
     (row, index) =>
-      `${index + 1}. ${activityIndicator(row.activity, threshold, timeframe.days)} **${safeUsername(row.username, row.uuid)}** — ${formatNumber(
+      `${index + 1}. ${activityIndicator(row.activity, threshold, window.days)} **${safeUsername(row.username, row.uuid)}** — ${formatNumber(
         row.activity.total
-      )} GEXP · ${row.activity.activeDays}/${timeframe.days} days active · ${formatMembership(row.joined)}`
+      )} GEXP${weekSplit(row)} · ${row.activity.activeDays}/${window.days} days active · ${formatMembership(row.joined)}`
   );
 
   return new Embed()
-    .setTitle(`${timeframe.label} GEXP Report`)
+    .setTitle(window.weeks === 2 ? "GEXP Report: last 2 weeks" : "GEXP Report: this week")
     .setDescription(
-      `**Period (UTC):** ${period.startDate} to ${period.endDate} · **Requirement:** ${formatNumber(threshold)}\n\n` +
+      `**Period (UTC):** ${period.startDate} to ${period.endDate} · **Requirement:** ${formatNumber(threshold)} (${window.thresholdKey})\n\n` +
         `❌ **${belowCount}** below requirement` +
         (excusedCount > 0 ? ` (+${excusedCount} 💤 on an inactivity notice, not counted)` : "") +
-        `\n⏳ ${incompleteCount} without a full ${timeframe.days} days of data (not counted)\n\n` +
+        `\n⏳ ${incompleteCount} without a full ${window.days} days of data (not counted)\n\n` +
         `**Lowest ${LOWEST_COUNT}** (members on an inactivity notice left out)\n` +
         (lowestLines.join("\n") || "No members with a full record yet.")
     )
@@ -106,4 +126,4 @@ function startGexpWeeklyReport() {
   );
 }
 
-module.exports = { buildWeeklyReport, postWeeklyReport, startGexpWeeklyReport, summarizeReport };
+module.exports = { buildWeeklyReport, chooseReportWindow, postWeeklyReport, startGexpWeeklyReport, summarizeReport };
