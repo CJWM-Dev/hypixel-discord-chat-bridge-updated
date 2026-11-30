@@ -4,6 +4,8 @@ const { ErrorEmbed, SuccessEmbed } = require("../../contracts/embedHandler.js");
 const { CommandInteraction } = require("discord.js");
 const config = require("../../../config.json");
 const { isLinkedMember, isGuildMember, isVerifiedMember } = require("../../contracts/verificaiton.js");
+const { isStaffCommand, formatInput, captureReplies, logStaffAction } = require("../../contracts/staffCommandLog.js");
+const { recordGuildJoinSource } = require("../../contracts/guildJoinAttribution.js");
 
 module.exports = {
   name: "interactionCreate",
@@ -11,12 +13,18 @@ module.exports = {
    * @param {CommandInteraction} interaction
    */
   async execute(interaction) {
+    // Set when this interaction is a staff action that should be written to the logging channel.
+    let staffLog = null;
     try {
       if (interaction.isChatInputCommand()) {
         const memberRoles = interaction.member.roles.cache.map((role) => role.id);
         const command = interaction.client.commands.get(interaction.commandName);
         if (command === undefined) {
           return;
+        }
+
+        if (isStaffCommand(command)) {
+          staffLog = { name: `/${interaction.commandName}`, input: formatInput(interaction), replies: captureReplies(interaction), status: "success", startedAt: Date.now() };
         }
 
         console.discord(`${interaction.user.username} - [${interaction.commandName}]`);
@@ -63,16 +71,27 @@ module.exports = {
           return;
         }
 
+        if (interaction.customId === "joinRequestAccept") {
+          const requestTitle = interaction?.message?.embeds?.[0]?.title;
+          staffLog = { name: "Accept join request (button)", input: requestTitle ?? "Unknown request", replies: captureReplies(interaction), status: "success", startedAt: Date.now() };
+        }
+
         await interaction.deferReply({ ephemeral: true }).catch(() => {});
         if (interaction.customId !== "joinRequestAccept") return;
         const username = interaction?.message?.embeds?.[0]?.title.split(" ")?.[0] || undefined;
         if (!username) throw new HypixelDiscordChatBridgeError("Something is missing");
         bot.chat(`/g accept ${username}`);
+        recordGuildJoinSource(username, { discordId: interaction.user.id, discordName: interaction.user.username, method: "accepted their join request (Discord button)" });
         const embed = new SuccessEmbed(`Successfully accepted **${username}** into the guild.`);
 
         await interaction.followUp({ embeds: [embed] });
       }
     } catch (error) {
+      if (staffLog) {
+        staffLog.status = error instanceof HypixelDiscordChatBridgeError ? "failed" : "error";
+        staffLog.error = error;
+      }
+
       console.error(error);
       const errrorMessage = error instanceof HypixelDiscordChatBridgeError ? "" : "Please try again later. The error has been sent to the Developers.\n\n";
 
@@ -97,6 +116,10 @@ module.exports = {
           content: `<@&${config.discord.commands.commandRole}>`,
           embeds: [errorLog]
         });
+      }
+    } finally {
+      if (staffLog) {
+        await logStaffAction(interaction, staffLog);
       }
     }
   }

@@ -8,6 +8,8 @@ const { isStaffGuildRank } = require("../../contracts/staff.js");
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const updateCommand = require("../../discord/commands/updateCommand.js");
 const { checkGuildCapacity } = require("../other/guildCapacityMonitor.js");
+const { takeGuildJoinSource } = require("../../contracts/guildJoinAttribution.js");
+const { lookUpJoinSource } = require("../other/guildLogLookup.js");
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const hypixel = require("../../contracts/API/HypixelRebornAPI.js");
 const { getUUID } = require("../../contracts/API/mowojangAPI.js");
@@ -139,8 +141,30 @@ class StateHandler extends eventHandler {
         color: 2067276
       };
 
+      // The staff log also says who let them in: remembered if it was done through the bot,
+      // otherwise read from Hypixel's guild log once it has recorded the join.
+      const logJoin = async () => {
+        let addedBy;
+        const source = takeGuildJoinSource(username);
+        if (source) {
+          addedBy = `Added by: <@${source.discordId}> (${source.discordName}), who ${source.method}`;
+        } else {
+          await delay(4000);
+          try {
+            const entry = await lookUpJoinSource(username);
+            addedBy = entry
+              ? `Added by: ${entry.actor.replace(/_/g, "\\_")} (in-game: "${entry.actor} ${entry.action}", ${entry.time})`
+              : "Added by: unknown (not found in the guild log)";
+          } catch (error) {
+            addedBy = `Added by: unknown (${error.message})`;
+          }
+        }
+
+        return this.minecraft.broadcastHeadedEmbed({ ...broadcastMessage, message: `${broadcastMessage.message}\n${addedBy}`, channel: "Logger" });
+      };
+
       return [
-        this.minecraft.broadcastHeadedEmbed({ ...broadcastMessage, channel: "Logger" }),
+        logJoin().catch((error) => console.error(`Unable to log guild join: ${error.message}`)),
         this.minecraft.broadcastHeadedEmbed({ ...broadcastMessage, channel: "Guild" })
       ];
     }
@@ -173,8 +197,11 @@ class StateHandler extends eventHandler {
         color: 15548997
       };
 
+      // Hypixel's message reads "[RANK] Player was kicked from the guild by [RANK] Staff!"
+      const kickedBy = message.match(/was kicked from the guild by (?:\[[^\]]+\] )?([A-Za-z0-9_]{1,16})/)?.[1] ?? "unknown";
+
       return [
-        this.minecraft.broadcastHeadedEmbed({ ...broadcastMessage, channel: "Logger" }),
+        this.minecraft.broadcastHeadedEmbed({ ...broadcastMessage, message: `${broadcastMessage.message}\nKicked by: ${kickedBy.replace(/_/g, "\\_")}`, channel: "Logger" }),
         this.minecraft.broadcastHeadedEmbed({ ...broadcastMessage, channel: "Guild" })
       ];
     }

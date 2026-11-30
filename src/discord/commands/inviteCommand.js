@@ -1,4 +1,5 @@
 const { SuccessEmbed } = require("../../contracts/embedHandler.js");
+const { recordGuildJoinSource } = require("../../contracts/guildJoinAttribution.js");
 
 module.exports = {
   name: "invite",
@@ -17,6 +18,7 @@ module.exports = {
   execute: async (interaction) => {
     const name = interaction.options.getString("username");
     bot.chat(`/g invite ${name}`);
+    recordGuildJoinSource(name, { discordId: interaction.user.id, discordName: interaction.user.username, method: "invited them (/invite)" });
 
     const embed = new SuccessEmbed(`Successfully invited **${name}** to the guild.`);
 

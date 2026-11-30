@@ -5,6 +5,8 @@ const fs = require('fs');
 
 module.exports = {
   name: "edit-events",
+  // Checks the staff role itself; marked so it is written to the staff command log.
+  staffCommand: true,
   description: "Manage Skyblock event notifications.",
   options: [
     {
