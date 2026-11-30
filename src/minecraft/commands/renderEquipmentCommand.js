@@ -38,6 +38,8 @@ class EquipmentCommand extends minecraftCommand {
       }
 
       const inventoryData = (await decodeData(Buffer.from(profile.inventory?.equipment_contents?.data, "base64"))).i;
+      // Render every piece first, then post them together as one Discord message.
+      const renderedItems = [];
       for (const piece of Object.values(inventoryData)) {
         if (piece?.tag?.display?.Name === undefined || piece?.tag?.display?.Lore === undefined) {
           continue;
@@ -51,9 +53,14 @@ class EquipmentCommand extends minecraftCommand {
           return this.send("An error occured while rendering the item.");
         }
 
-        await uploadImage(renderedItem);
+        renderedItems.push(renderedItem);
       }
 
+      if (renderedItems.length === 0) {
+        return this.send(`${username} has no equipment to render.`);
+      }
+
+      await uploadImage(renderedItems);
       this.send(`${username}'s equipment has been rendered, check Discord for the images.`);
     } catch (error) {
       this.send(formatError(error));

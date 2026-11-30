@@ -5,11 +5,17 @@ const config = require("../../../config.json");
 //   clientId: config.minecraft.API.imgurAPIkey
 // });
 
+// Discord allows at most 10 attachments per message.
+const MAX_FILES_PER_MESSAGE = 10;
+
 /**
- * Uploads image to Discord channel
- * @param {Buffer<ArrayBufferLike>} image
+ * Uploads one image, or several together in a single message, to the guild chat channel.
+ * @param {Buffer<ArrayBufferLike> | Buffer<ArrayBufferLike>[]} images
  */
-async function uploadImage(image) {
+async function uploadImage(images) {
+  const files = (Array.isArray(images) ? images : [images]).filter(Boolean);
+  if (files.length === 0) return;
+
   // const response = await imgurClient.upload({
   //  image: image
   // });
@@ -21,11 +27,12 @@ async function uploadImage(image) {
   try {
     /** @type {import('discord.js').Client} */
     // @ts-ignore
-    await client.channels.cache.get(config.discord.channels.guildChatChannel).send({
-      files: [image]
-    });
+    const channel = client.channels.cache.get(config.discord.channels.guildChatChannel);
+    for (let start = 0; start < files.length; start += MAX_FILES_PER_MESSAGE) {
+      await channel.send({ files: files.slice(start, start + MAX_FILES_PER_MESSAGE) });
+    }
 
-    console.log("Image uploaded to Discord channel.");
+    console.log(`${files.length} image(s) uploaded to Discord channel.`);
   } catch (error) {
     console.log(error);
   }

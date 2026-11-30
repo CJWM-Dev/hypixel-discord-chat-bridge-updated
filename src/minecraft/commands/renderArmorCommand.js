@@ -45,6 +45,8 @@ class ArmorCommand extends minecraftCommand {
         return this.send(`${username} has no armor equipped.`);
       }
 
+      // Render every piece first, then post them together as one Discord message.
+      const renderedItems = [];
       for (const piece of Object.values(inventoryData)) {
         if (piece?.tag?.display?.Name === undefined || piece?.tag?.display?.Lore === undefined) {
           continue;
@@ -59,9 +61,14 @@ class ArmorCommand extends minecraftCommand {
           continue;
         }
 
-        await uploadImage(renderedItem);
+        renderedItems.push(renderedItem);
       }
 
+      if (renderedItems.length === 0) {
+        return this.send(`${username}'s armor couldn't be rendered.`);
+      }
+
+      await uploadImage(renderedItems);
       this.send(`${username}'s armor has been rendered, check Discord for the images.`);
     } catch (error) {
       this.send(formatError(error));
