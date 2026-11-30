@@ -46,10 +46,6 @@
     "gexpTracking": {
       "enabled": true,
       "dailyUpdateHourUtc": 0,
-      "activityThresholds": {
-        "high": 10000,
-        "moderate": 3000
-      },
       "kickThresholds": {
         "daily": 7000,
         "weekly": 50000,

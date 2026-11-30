@@ -27,29 +27,57 @@ function safeUsername(username, uuid) {
   return (username ?? uuid.slice(0, 8)).replace(/[\\`*_~|]/g, "\\$&");
 }
 
-function activityIndicator(activity, thresholds) {
+// Colour tiers, as a share of the required GEXP for the timeframe (highest first).
+const ACTIVITY_TIERS = [
+  { minimum: 4, emoji: "🟣", label: "400%+" },
+  { minimum: 2, emoji: "🔵", label: "200%+" },
+  { minimum: 1, emoji: "🟢", label: "Meets requirement" },
+  { minimum: 0.75, emoji: "🟠", label: "75%+" },
+  { minimum: 0, emoji: "🔴", label: "Below 75%" }
+];
+const ACTIVITY_LEGEND = [...ACTIVITY_TIERS.map((tier) => `${tier.emoji} ${tier.label}`), "⚪ No data"].join(" · ");
+
+/**
+ * Members with a full record are compared on their total. Members missing some days are compared
+ * on their pace (daily average across the whole timeframe), so a new member isn't shown red just
+ * for having fewer days recorded.
+ */
+function activityIndicator(activity, threshold, timeframeDays) {
   if (activity.recordedDays === 0) return "⚪";
-  if (activity.averageDaily >= thresholds.high) return "🟢";
-  if (activity.averageDaily >= thresholds.moderate) return "🟡";
-  if (activity.averageDaily > 0) return "🟠";
-  return "🔴";
+  if (threshold <= 0) return "🟢";
+
+  const ratio = (activity.averageDaily * timeframeDays) / threshold;
+  return ACTIVITY_TIERS.find((tier) => ratio >= tier.minimum).emoji;
+}
+
+const NEW_MEMBER_DAYS = 14;
+const NEW_MEMBER_MARK = "🆕";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** "joined 2026-11-20 (10d) 🆕", using the join time Hypixel reports for the member. */
+function formatMembership(joined) {
+  if (!Number.isFinite(joined)) return "joined unknown";
+
+  const days = Math.max(Math.floor((Date.now() - joined) / DAY_MS), 0);
+  const date = new Date(joined).toISOString().slice(0, 10);
+  return `joined ${date} (${days}d)${days < NEW_MEMBER_DAYS ? ` ${NEW_MEMBER_MARK}` : ""}`;
 }
 
 function buildAllLines(rows, timeframeDays) {
   return rows.map(
     (row) =>
-      `${row.rank}. ${row.indicator} **${safeUsername(row.username, row.uuid)}** — ${formatNumber(row.activity.total)} | ${
-        row.activity.averageDaily === null ? "—" : `${formatNumber(row.activity.averageDaily)}/day`
-      } | ${row.activity.activeDays} active, ${row.activity.inactiveDays} inactive | ${row.activity.recordedDays}/${timeframeDays} recorded\n`
+      `${row.rank}. ${row.indicator} **${safeUsername(row.username, row.uuid)}** — ${formatNumber(row.activity.total)} GEXP · ${
+        row.activity.activeDays
+      }/${timeframeDays} days active · ${formatMembership(row.joined)}\n`
   );
 }
 
-function buildBelowLines(rows, threshold, timeframeDays) {
+function buildBelowLines(rows, timeframeDays) {
   return rows.map(
     (row, index) =>
-      `${index + 1}. **${safeUsername(row.username, row.uuid)}** — ${formatNumber(row.activity.total)}/${formatNumber(threshold)} | ${formatNumber(
-        threshold - row.activity.total
-      )} below | ${row.activity.activeDays} active days | ${row.activity.recordedDays}/${timeframeDays} recorded\n`
+      `${index + 1}. **${safeUsername(row.username, row.uuid)}** — ${formatNumber(row.activity.total)} GEXP · ${
+        row.activity.activeDays
+      }/${timeframeDays} days active · ${formatMembership(row.joined)}\n`
   );
 }
 
@@ -82,7 +110,8 @@ function buildSummary(session) {
         `**Meeting requirement:** ${meetingRows.length}/${completeRows.length} complete-history members (${percentageMeeting.toFixed(1)}%)\n` +
         `**Below requirement:** ${belowRows.length}\n` +
         `**Insufficient history:** ${incompleteRows.length}\n\n` +
-        `🟢 High · 🟡 Moderate · 🟠 Low · 🔴 No recorded GEXP · ⚪ No data\n` +
+        `${ACTIVITY_LEGEND}\n` +
+        `${NEW_MEMBER_MARK} Joined less than ${NEW_MEMBER_DAYS} days ago\n` +
         (recordedMemberDays < expectedMemberDays
           ? "Incomplete records are excluded from below-threshold moderation results."
           : "All member-days in this reporting period have recorded data.")
@@ -94,7 +123,7 @@ function getView(session) {
   if (session.view === "below") {
     return {
       title: `Below Threshold (${moderation.belowRows.length} members)`,
-      pages: paginateLines(buildBelowLines(moderation.belowRows, session.threshold, session.timeframe.days)),
+      pages: paginateLines(buildBelowLines(moderation.belowRows, session.timeframe.days)),
       empty: "No members with complete historical coverage are below the selected GEXP requirement."
     };
   }
@@ -193,11 +222,16 @@ module.exports = {
       throw new HypixelDiscordChatBridgeError("Unable to prepare the GEXP activity report. Please try again later.");
     }
 
-    const activityThresholds = config.minecraft.gexpTracking?.activityThresholds ?? { high: 10000, moderate: 3000 };
     const rows = guild.members
       .map((member) => {
         const activity = calculateMemberActivity(history.members[member.uuid]?.days, timeframe.days);
-        return { uuid: member.uuid, username: history.members[member.uuid]?.username, activity, indicator: activityIndicator(activity, activityThresholds) };
+        return {
+          uuid: member.uuid,
+          username: history.members[member.uuid]?.username,
+          joined: Number(member.joined),
+          activity,
+          indicator: activityIndicator(activity, threshold, timeframe.days)
+        };
       })
       .sort((left, right) => right.activity.total - left.activity.total || (left.username ?? left.uuid).localeCompare(right.username ?? right.uuid))
       .map((row, index) => ({ ...row, rank: index + 1 }));
