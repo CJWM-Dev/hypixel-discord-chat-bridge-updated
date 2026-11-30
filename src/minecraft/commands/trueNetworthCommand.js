@@ -2,6 +2,7 @@ const { getLatestProfile } = require("../../../API/functions/getLatestProfile.js
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const { formatNumber, formatError } = require("../../contracts/helperFunctions.js");
 const { ProfileNetworthCalculator } = require("skyhelper-networth");
+const config = require("../../../config.json");
 
 class TrueNetWorthCommand extends minecraftCommand {
   /** @param {import("minecraft-protocol").Client} minecraft */
@@ -39,12 +40,8 @@ class TrueNetWorthCommand extends minecraftCommand {
         return this.send(`${username} has an Inventory API off!`);
       }
 
-      const multiplier = [
-        "thyrandomone",
-        "floor7sweat",
-        "paradox_64",
-        "hg_bridge"
-      ].includes(rawUsername.toLowerCase()) ? 2.5 : 0.75;
+      const boosted = (config.specialUsers?.trueNetworthBoosted ?? []).map((name) => name.toLowerCase());
+      const multiplier = boosted.includes(rawUsername.toLowerCase()) ? 2.5 : 0.75;
       const trueNetworth = formatNumber(networthData.networth * multiplier);
 
       this.send(`${username}'s TRUE networth is ${trueNetworth}`);

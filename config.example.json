@@ -117,7 +117,8 @@
     },
     "guildCapacityAlert": {
       "enabled": false,
-      "moderatorUserId": "MODERATOR_USER_ID"
+      "pingUserIds": [],
+      "pingRoleIds": []
     }
   },
   "imagePreview": {
@@ -174,5 +175,12 @@
     "enabled": false,
     "autoUpdaterInterval": 5,
     "channels": [{ "id": "CHANNEL_ID", "name": "Guild Level: {guildLevel}" }]
+  },
+  "specialUsers": {
+    "commandNameOverrides": {},
+    "minecraftNameOverrides": {},
+    "trueNetworthBoosted": [],
+    "blockedMentionSenders": [],
+    "defaultCommandBlacklist": []
   }
 }

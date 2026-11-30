@@ -1,5 +1,7 @@
 // Lets a player in Minecraft guild chat ping a guild member on Discord by typing "@<ign>".
 
+const config = require("../../config.json");
+
 const MAX_MENTIONS = 5;
 
 /** The distinct IGNs written as "@name" in text (an @ inside a word, like an email address, doesn't count). */
@@ -67,7 +69,7 @@ async function resolveMentions(names, { getMemberUuids, getUuid, linked, onSkip 
 }
 
 // Discord users whose Minecraft accounts can't ping anyone.
-const BLOCKED_SENDER_IDS = ["1413588318804774975"];
+const BLOCKED_SENDER_IDS = (config.specialUsers?.blockedMentionSenders ?? []).map(String);
 
 const isBlockedSender = (discordId) => discordId !== undefined && BLOCKED_SENDER_IDS.includes(String(discordId));
 

@@ -62,7 +62,11 @@ async function checkGuildCapacity() {
   }
 
   const alert = config.discord.guildCapacityAlert;
-  if (!alert?.enabled || !alert.moderatorUserId || lastNotifiedFullCount === memberCount) {
+  const isRealId = (id) => /^\d{17,20}$/.test(String(id));
+  // moderatorUserId is the older single-user setting, still honoured if present.
+  const userIds = [...(alert?.pingUserIds ?? []), alert?.moderatorUserId].filter(isRealId).map(String);
+  const roleIds = (alert?.pingRoleIds ?? []).filter(isRealId).map(String);
+  if (!alert?.enabled || (userIds.length === 0 && roleIds.length === 0) || lastNotifiedFullCount === memberCount) {
     return memberCount;
   }
 
@@ -71,7 +75,11 @@ async function checkGuildCapacity() {
     throw new Error("The configured officer channel could not be found.");
   }
 
-  await moderatorChannel.send(`<@${alert.moderatorUserId}> The guild is now full (${memberCount}/${MEMBER_CAPACITY} members).`);
+  const mentions = [...roleIds.map((id) => `<@&${id}>`), ...userIds.map((id) => `<@${id}>`)].join(" ");
+  await moderatorChannel.send({
+    content: `${mentions} The guild is now full (${memberCount}/${MEMBER_CAPACITY} members).`,
+    allowedMentions: { parse: [], users: userIds, roles: roleIds }
+  });
   lastNotifiedFullCount = memberCount;
 
   return memberCount;

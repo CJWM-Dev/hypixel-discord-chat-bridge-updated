@@ -2,9 +2,10 @@
 // to Discord ids through data/linked.json (uuid -> discord id).
 
 const { existsSync, readFileSync, writeFileSync } = require("fs");
+const config = require("../../config.json");
 
 const FILE = "data/commandBlacklist.json";
-const DEFAULT_BLACKLIST = ["754951801899450428"];
+const DEFAULT_BLACKLIST = config.specialUsers?.defaultCommandBlacklist ?? [];
 
 function load() {
   if (existsSync(FILE) === false) {

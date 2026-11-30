@@ -10,15 +10,6 @@ const { isChatBlacklisted } = require("../../contracts/chatBlacklist.js");
 // worth waiting a moment for before the message is relayed.
 const EMBEDDED_MEDIA_HOSTS = ["klipy.com", "www.klipy.com", "tenor.com", "www.tenor.com", "giphy.com", "www.giphy.com", "gph.is", "imgur.com", "www.imgur.com"];
 
-// Discord user IDs that are always shown under a fixed name when running bot commands, regardless of nickname
-const commandNameOverrides = {
-  "608284610169798663": "thyrandomone"
-};
-
-const minecraftNameOverrides = {
-  "369587006155784193": "bleak"
-};
-
 class MessageHandler {
   constructor(discord, command) {
     this.discord = discord;
@@ -48,8 +39,8 @@ class MessageHandler {
 
       const isCommand = content.startsWith(config.minecraft.bot.prefix);
       const username =
-        (isCommand ? commandNameOverrides[message.author.id] : undefined) ??
-        minecraftNameOverrides[message.author.id] ??
+        (isCommand ? config.specialUsers?.commandNameOverrides?.[message.author.id] : undefined) ??
+        config.specialUsers?.minecraftNameOverrides?.[message.author.id] ??
         message.member.displayName ??
         message.author.username;
       if (username === undefined || username.length === 0) {

@@ -1,11 +1,7 @@
 const config = require("../../config.json");
 
 // Guild rank tags, as shown after a name in guild chat.
-const STAFF_GUILD_RANKS = ["gm", "admin", "mod", "officer"];
-
-// Same hardcoded role and user the admin Discord commands allow.
-const STAFF_ROLE_IDS = ["875442654534582323"];
-const STAFF_USER_IDS = ["608284610169798663"];
+const STAFF_GUILD_RANKS = ["gm", "admin", "elite"];
 
 /** @param {string | undefined} guildRank - With or without brackets and colour codes. */
 function isStaffGuildRank(guildRank) {
@@ -20,12 +16,12 @@ function isStaffGuildRank(guildRank) {
  */
 function isStaffDiscordMessage(message) {
   const userId = message?.author?.id;
-  if (STAFF_USER_IDS.includes(userId) || config.discord.commands.users.includes(userId)) {
+  if (config.discord.commands.users.includes(userId)) {
     return true;
   }
 
   const roles = message?.member?.roles?.cache;
-  return [config.discord.commands.commandRole, ...STAFF_ROLE_IDS].some((role) => roles?.has(role) === true);
+  return roles?.has(config.discord.commands.commandRole) === true;
 }
 
 module.exports = { isStaffGuildRank, isStaffDiscordMessage };

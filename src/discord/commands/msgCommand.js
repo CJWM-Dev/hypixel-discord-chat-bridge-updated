@@ -1,5 +1,6 @@
 const HypixelDiscordChatBridgeError = require("../../contracts/errorHandler.js");
 const { SuccessEmbed, ErrorEmbed } = require("../../contracts/embedHandler.js");
+const config = require("../../../config.json");
 
 module.exports = {
     name: "msg",
@@ -24,10 +25,10 @@ module.exports = {
     async execute(interaction) {
         try {
             // Check if user has the required role
-            const requiredRoleId = "875442654534582323"; // Hard coded command role
+            const requiredRoleId = config.discord.commands.commandRole;
             const userRoles = interaction.member.roles.cache;
             
-            if (!userRoles.has(requiredRoleId) && interaction.user.id !== "608284610169798663") {
+            if (!userRoles.has(requiredRoleId)) {
                 const errorEmbed = new ErrorEmbed("You don't have permission to use this command.");
                 return await interaction.followUp({ embeds: [errorEmbed], ephemeral: true });
             }
