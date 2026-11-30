@@ -14,6 +14,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const config = require("../../../config.json");
 const { randomUUID } = require("crypto");
 
+// Interactive report sessions expire after 15 minutes.
 const SESSION_DURATION_MS = 15 * 60 * 1000;
 const sessions = new Map();
 
