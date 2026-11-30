@@ -4,7 +4,7 @@ const { ErrorEmbed, SuccessEmbed } = require("../../contracts/embedHandler.js");
 const { CommandInteraction } = require("discord.js");
 const config = require("../../../config.json");
 const { isLinkedMember, isGuildMember, isVerifiedMember } = require("../../contracts/verificaiton.js");
-const { isStaffCommand, formatInput, captureReplies, logStaffAction } = require("../../contracts/staffCommandLog.js");
+const { isStaffCommand, formatInput, logStaffAction } = require("../../contracts/staffCommandLog.js");
 const { recordGuildJoinSource } = require("../../contracts/guildJoinAttribution.js");
 
 module.exports = {
@@ -24,7 +24,7 @@ module.exports = {
         }
 
         if (isStaffCommand(command)) {
-          staffLog = { name: `/${interaction.commandName}`, input: formatInput(interaction), replies: captureReplies(interaction), status: "success", startedAt: Date.now() };
+          staffLog = { name: `/${interaction.commandName}`, input: formatInput(interaction), status: "success" };
         }
 
         console.discord(`${interaction.user.username} - [${interaction.commandName}]`);
@@ -73,7 +73,7 @@ module.exports = {
 
         if (interaction.customId === "joinRequestAccept") {
           const requestTitle = interaction?.message?.embeds?.[0]?.title;
-          staffLog = { name: "Accept join request (button)", input: requestTitle ?? "Unknown request", replies: captureReplies(interaction), status: "success", startedAt: Date.now() };
+          staffLog = { name: "Accept join request (button)", input: requestTitle ?? "Unknown request", status: "success" };
         }
 
         await interaction.deferReply({ ephemeral: true }).catch(() => {});
