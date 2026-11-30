@@ -26,9 +26,12 @@ class warpoutCommand extends minecraftCommand {
       if (user === undefined) {
         throw "Please provide a username!";
       }
+      // Go to a normal lobby first: a party can't be warped from Limbo. (SkyBlock isn't an option,
+      // Hypixel turns the bot away for using an older Minecraft version.)
       bot.chat("/lobby megawalls");
       await delay(250);
-      bot.chat("/play skyblock");
+
+      let warpSent = false;
 
       // @ts-ignore
       const warpoutListener = async (message) => {
@@ -45,8 +48,11 @@ class warpoutCommand extends minecraftCommand {
         } else if (message.includes("invited") && message.includes("to the party! They have 60 seconds to accept.")) {
           this.send(`Partying ${user}...`);
         } else if (message.includes(" joined the party.")) {
+          warpSent = true;
+          this.send(`${user} joined the party, warping...`);
           bot.chat("/p warp");
-        } else if (message.includes("warped to your server")) {
+        } else if (/^You summoned .+ to your server\.?$/m.test(message)) {
+          // Hypixel: "You summoned [MVP+] Floor7Sweat to your server."
           bot.removeListener("message", warpoutListener);
           this.isOnCooldown = false;
           this.send(`Successfully warped ${user}!`);
@@ -103,17 +109,22 @@ class warpoutCommand extends minecraftCommand {
 
       bot.on("message", warpoutListener);
       bot.chat(`/p invite ${user} `);
+      // Hypixel party invites last 60 seconds, so wait that long before giving up.
       setTimeout(() => {
         bot.removeListener("message", warpoutListener);
 
         if (this.isOnCooldown === true) {
-          this.send("Party expired.");
+          this.send(
+            warpSent
+              ? `Warp sent to ${user}, but Hypixel didn't confirm it. Disbanding party..`
+              : `${user} didn't accept the party invite in time.`
+          );
           bot.chat("/p disband");
           bot.chat("/limbo");
 
           this.isOnCooldown = false;
         }
-      }, 30000);
+      }, 60000);
     } catch (error) {
       this.send(`${player} ${formatError(error)}`);
       this.isOnCooldown = false;
