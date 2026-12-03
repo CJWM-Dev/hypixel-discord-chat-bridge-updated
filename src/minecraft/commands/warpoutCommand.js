@@ -1,5 +1,9 @@
 const { delay, formatError } = require("../../contracts/helperFunctions.js");
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
+
+// Minecraft usernames are 1-16 letters, numbers or underscores.
+const USERNAME_REGEX = /^\w{1,16}$/;
+
 class warpoutCommand extends minecraftCommand {
   /** @param {import("minecraft-protocol").Client} minecraft */
   constructor(minecraft) {
@@ -20,12 +24,19 @@ class warpoutCommand extends minecraftCommand {
         return this.send(`${player} Command is on cooldown`);
       }
 
-      this.isOnCooldown = true;
-
-      const user = this.getArgs(message)[0];
+      // Filter out the empty entries that extra spaces in the message create.
+      const [user] = this.getArgs(message).filter(Boolean);
       if (user === undefined) {
         throw "Please provide a username!";
       }
+
+      // Checked before anything is sent: the name goes straight into "/p invite", so anything that isn't a
+      // Minecraft username (from game chat or Discord) is turned away here.
+      if (!USERNAME_REGEX.test(user)) {
+        throw "Invalid username.";
+      }
+
+      this.isOnCooldown = true;
       // Go to a normal lobby first: a party can't be warped from Limbo. (SkyBlock isn't an option,
       // Hypixel turns the bot away for using an older Minecraft version.)
       bot.chat("/lobby megawalls");
