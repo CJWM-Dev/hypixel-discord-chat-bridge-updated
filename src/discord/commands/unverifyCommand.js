@@ -21,12 +21,16 @@ module.exports = {
         throw new HypixelDiscordChatBridgeError("The linked data file is malformed. Please contact an administrator.");
       }
 
-      const uuid = linked[interaction.user.id];
+      const uuid = Object.entries(linked).find(([, value]) => value === interaction.user.id)?.[0];
       if (uuid === undefined) {
         throw new HypixelDiscordChatBridgeError(`You are not verified. Please run /verify to continue.`);
       }
 
-      delete linked[interaction.user.id];
+      for (const [key, value] of Object.entries(linked)) {
+        if (value === interaction.user.id) {
+          delete linked[key];
+        }
+      }
       writeFileSync("data/linked.json", JSON.stringify(linked, null, 2));
 
       const updateRole = new SuccessEmbed(`You have successfully unlinked \`${await getUsername(uuid)}\`. Run \`/verify\` to link a new account.`);
