@@ -11,10 +11,11 @@ const MAX_FILES_PER_MESSAGE = 10;
 /**
  * Uploads one image, or several together in a single message, to the guild chat channel.
  * @param {Buffer<ArrayBufferLike> | Buffer<ArrayBufferLike>[]} images
+ * @returns {Promise<boolean>} whether everything was sent
  */
 async function uploadImage(images) {
   const files = (Array.isArray(images) ? images : [images]).filter(Boolean);
-  if (files.length === 0) return;
+  if (files.length === 0) return false;
 
   // const response = await imgurClient.upload({
   //  image: image
@@ -33,8 +34,10 @@ async function uploadImage(images) {
     }
 
     console.log(`${files.length} image(s) uploaded to Discord channel.`);
+    return true;
   } catch (error) {
     console.log(error);
+    return false;
   }
 }
 
