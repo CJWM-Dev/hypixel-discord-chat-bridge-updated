@@ -42,7 +42,7 @@ module.exports = {
       }
 
       if (user && !name) {
-        const uuid = linked[user.id];
+        const uuid = Object.entries(linked).find(([, value]) => value === user.id)?.[0];
         if (uuid === undefined) {
           throw new HypixelDiscordChatBridgeError("This user is not linked.");
         }
@@ -56,7 +56,7 @@ module.exports = {
           throw new HypixelDiscordChatBridgeError("This user does not exist.");
         }
 
-        const discordID = Object.keys(linked).find((key) => linked[key] === uuid);
+        const discordID = linked[uuid];
         if (discordID === undefined) {
           throw new HypixelDiscordChatBridgeError("This user is not linked.");
         }

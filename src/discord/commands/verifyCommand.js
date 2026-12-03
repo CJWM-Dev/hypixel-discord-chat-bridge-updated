@@ -47,6 +47,12 @@ module.exports = {
         );
       }
 
+      for (const [key, value] of Object.entries(linked)) {
+        if (value === interaction.user.id) {
+          delete linked[key];
+        }
+      }
+
       linked[uuid] = interaction.user.id;
       writeFileSync("data/linked.json", JSON.stringify(linked, null, 2));
 

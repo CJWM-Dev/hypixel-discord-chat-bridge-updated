@@ -50,6 +50,12 @@ module.exports = {
       const { nickname, uuid } = await hypixelRebornAPI.getPlayer(username);
       const discordId = user.id;
 
+      for (const [key, value] of Object.entries(linked)) {
+        if (value === discordId) {
+          delete linked[key];
+        }
+      }
+
       linked[uuid] = discordId;
       writeFileSync("data/linked.json", JSON.stringify(linked, null, 2));
 
